@@ -31,18 +31,14 @@ def enrich(indicator: str) -> dict:
     """
     indicator_type, target = classify(indicator)
 
-    # Private/reserved IPs are out of scope and must never be sent to
-    # third-party APIs (data exposure + wasted quota) — refuse before querying.
     if indicator_type == IP and is_non_routable(target):
         raise NotEnrichableError(
             f"{target} is a private/reserved address; enrichment applies only "
             f"to routable indicators"
         )
 
-    # --- Query the sources ---------------------------------------------------
     started = time.monotonic()
     _log.info("enriching %s (type=%s)", target, indicator_type)
-    # AbuseIPDB is IP-only; skip it for domains (§10.A).
     abuse_result = abuseipdb.check(target) if indicator_type == IP else None
     vt_result = virustotal.check(target, indicator_type)
     urlhaus_result = urlhaus.check(target)
@@ -53,15 +49,10 @@ def enrich(indicator: str) -> dict:
         else:
             _log.debug("%-11s %s", name, "ok" if res["ok"] else res["error"])
 
-    # --- Aggregate (verdict / confidence / flags) ----------------------------
     agg = aggregate(indicator_type, abuse_result, vt_result, urlhaus_result)
     _log.info("verdict=%s status=%s confidence=%s (%.2fs)",
               agg.verdict, agg.status, agg.confidence, time.monotonic() - started)
 
-    # --- ATT&CK mapping ------------------------------------------------------
-    # Evaluated on RAW source signals only — fully decoupled from aggregate.py
-    # (§10.C Rule 3). urlhaus_match is read straight from the raw URLhaus
-    # result, NOT from agg.urlhaus_override, even though they coincide.
     categories = (
         abuse_result["raw"]["categories"]
         if abuse_result is not None and abuse_result["ok"]
@@ -75,7 +66,6 @@ def enrich(indicator: str) -> dict:
     urlhaus_url_count = urlhaus_result["raw"]["url_count"] if urlhaus_match else 0
     techniques = map_techniques(categories, urlhaus_match, urlhaus_url_count)
 
-    # --- Recommendation + final report ---------------------------------------
     recommendation = recommend(agg)
     return build_report(
         indicator=target,

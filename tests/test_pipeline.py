@@ -23,7 +23,6 @@ def test_public_is_routable(ip):
     "raw", ["10.0.0.1", "127.0.0.1", "192.168.1.1", "10[.]0[.]0[.]1"]
 )
 def test_enrich_refuses_private(raw):
-    # Raised before any API call, so this runs fully offline.
     with pytest.raises(NotEnrichableError):
         enrich(raw)
 

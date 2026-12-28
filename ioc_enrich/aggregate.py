@@ -27,19 +27,13 @@ from typing import Optional
 from .indicator import IP
 from .verdicts import CLEAN, MALICIOUS, SUSPICIOUS, abuseipdb_verdict, virustotal_verdict
 
-# Confidence tiers (DESIGN §4).
 HIGH = "high"
 MEDIUM = "medium"
 LOW = "low"
 
-# Aggregation status.
 STATUS_OK = "ok"
 STATUS_ERROR = "error"
 
-# URLhaus override is SUPPRESSED for a match carrying this many URLs or more
-# (§3.1). Such a host is a shared-hosting / CDN domain that
-# merely hosts others' malicious content (e.g. github.com), not a malicious
-# host itself. Provisional: calibrated on a single case (github.com, 7930).
 URLHAUS_HIGH_VOLUME_THRESHOLD = 750
 
 
@@ -86,14 +80,10 @@ def aggregate(
 ) -> AggregationResult:
     """Combine the three source results into a single verdict (DESIGN §3)."""
 
-    # --- Step 0: derive the voter verdicts -----------------------------------
-    # AbuseIPDB only votes for IPs, and only when it returned usable data.
-    # (indicator_type guard enforces §10.A even if a stray result is passed.)
     abuse_verdict: Optional[str] = None
     if indicator_type == IP and abuse_result is not None and abuse_result["ok"]:
         abuse_verdict = abuseipdb_verdict(abuse_result["raw"]["score"])
 
-    # VirusTotal votes for both IPs and domains when it returned usable data.
     vt_verdict: Optional[str] = None
     if vt_result is not None and vt_result["ok"]:
         vt_verdict = virustotal_verdict(
@@ -103,11 +93,6 @@ def aggregate(
     voters = [v for v in (abuse_verdict, vt_verdict) if v is not None]
     voter_count = len(voters)
 
-    # URLhaus override: a blocklist match (and only a match) forces malicious
-    # (§3.1) — EXCEPT high-volume hosts. A match carrying url_count >= 750 is a
-    # shared-hosting / CDN domain that merely *hosts* others' malicious content
-    # (e.g. github.com), so its override is suppressed and the verdict falls
-    # through to normal voting; the flag preserves the suppressed match (§3.1).
     urlhaus_listed = bool(
         urlhaus_result is not None
         and urlhaus_result["ok"]
@@ -119,44 +104,30 @@ def aggregate(
     )
     urlhaus_override = urlhaus_listed and not urlhaus_high_volume_host
 
-    # Exactly one voter → single-source path (§10.A). Zero or two → not.
     single_source = voter_count == 1
 
-    # --- Step 1: verdict + status --------------------------------------------
     if urlhaus_override:
-        # §3.1 — override outranks everything; the truth table is NOT consulted.
         verdict: Optional[str] = MALICIOUS
         status = STATUS_OK
     elif voter_count == 0:
-        # §10.D — no override and no voter produced data: no usable assessment.
         verdict = None
         status = STATUS_ERROR
     elif voter_count == 2:
-        verdict = _table_verdict(abuse_verdict, vt_verdict)  # §10.B
+        verdict = _table_verdict(abuse_verdict, vt_verdict)
         status = STATUS_OK
-    else:  # exactly one voter — its verdict IS the aggregate (§10.A)
+    else:
         verdict = voters[0]
         status = STATUS_OK
 
-    # --- Step 2: confidence (cross-source AGREEMENT only, §4) -----------------
-    # Computed independently of the URLhaus override: §4 excludes URLhaus from
-    # the tally, so an override never changes confidence (§10.A domain case).
     if status == STATUS_ERROR:
-        # No data measured → agreement is undefined.
         confidence: Optional[str] = None
     elif voter_count == 2:
         confidence = _agreement_confidence(abuse_verdict, vt_verdict)
     elif voter_count == 1:
-        # Flat tier — NOT derived from the lone voter's signal strength (§10.A).
         confidence = MEDIUM
-    else:  # voter_count == 0 but status ok → URLhaus override with no voters
-        confidence = LOW  # §10.D: 0 voters + URLhaus match → low
+    else:
+        confidence = LOW
 
-    # --- Step 3: disagreement (the §3.3 downgrade event) ---------------------
-    # Only the two-voter, non-override, opposite-ends case downgrades to
-    # suspicious and flags disagreement. Under an override there is no
-    # downgrade, so this stays False (confidence=low + urlhaus_override carries
-    # the "voters contradicted" signal instead — §10.E).
     disagreement = (
         not urlhaus_override
         and voter_count == 2
@@ -176,8 +147,6 @@ def aggregate(
     )
 
 
-# --- Truth-table helpers (DESIGN §10.B / §4) ---------------------------------
-
 def _table_verdict(a: str, b: str) -> str:
     """AbuseIPDB x VT -> aggregated verdict (DESIGN §10.B, order-independent).
 
@@ -192,7 +161,7 @@ def _table_verdict(a: str, b: str) -> str:
         return CLEAN
     if pair == {MALICIOUS, CLEAN}:
         return SUSPICIOUS
-    if MALICIOUS in pair:  # and CLEAN not in pair (excluded above)
+    if MALICIOUS in pair:
         return MALICIOUS
     return SUSPICIOUS
 

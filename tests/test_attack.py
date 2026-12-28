@@ -8,12 +8,11 @@ def test_t1110_from_mapped_categories():
 
 
 def test_excluded_categories_do_not_map():
-    for cat in (21, 16, 14):  # web-app attack, sqli, port-scan
+    for cat in (21, 16, 14):
         assert map_techniques([cat], False, 0) == []
 
 
 def test_any_reported_category_matches():
-    # A single qualifying category among several is enough (recall-favouring).
     assert map_techniques([14, 19, 18], False, 0) == [T1110]
 
 

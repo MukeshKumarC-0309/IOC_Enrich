@@ -9,7 +9,6 @@ from ioc_enrich.verdicts import (
 
 
 def test_abuseipdb_boundaries():
-    # >75 malicious | 25-75 suspicious | <25 clean
     assert abuseipdb_verdict(76) == MALICIOUS
     assert abuseipdb_verdict(75) == SUSPICIOUS
     assert abuseipdb_verdict(25) == SUSPICIOUS
@@ -18,7 +17,6 @@ def test_abuseipdb_boundaries():
 
 
 def test_virustotal_boundaries():
-    # >=10% malicious | 3-10% suspicious | <3% clean
     assert virustotal_verdict(10, 100) == MALICIOUS
     assert virustotal_verdict(9, 100) == SUSPICIOUS
     assert virustotal_verdict(3, 100) == SUSPICIOUS

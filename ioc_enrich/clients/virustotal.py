@@ -63,8 +63,6 @@ def check(indicator: str, indicator_type: str) -> dict:
         return err_result(_SOURCE, ERR_MALFORMED)
 
     if total == 0:
-        # No engines returned data — the §2 ratio is undefined. Treat as a
-        # non-vote rather than inventing a verdict.
         return err_result(_SOURCE, ERR_MALFORMED)
 
     return ok_result(_SOURCE, {"malicious": malicious, "total": total})

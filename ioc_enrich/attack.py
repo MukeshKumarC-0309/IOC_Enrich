@@ -22,25 +22,17 @@ documented, not worked around; no substitute domain-pattern signal is invented.
 """
 from __future__ import annotations
 
-# Shared signal-reliability threshold (defined with the §3.1 override logic).
-# Importing the constant — not any verdict decision — keeps Rule 3 intact.
 from .aggregate import URLHAUS_HIGH_VOLUME_THRESHOLD
 
-# Technique IDs (bare strings — the JSON schema uses these).
 T1110 = "T1110"
 T1071 = "T1071"
 
-# AbuseIPDB numeric category IDs that map to T1110. Matched directly on IDs
-# (not string labels — §10.C); each ID documented. 21 (Web App Attack) is
-# deliberately excluded: it is not a credential-access signal.
 T1110_CATEGORIES = {
-    5,   # FTP Brute-Force
-    18,  # Brute-Force
-    22,  # SSH
+    5,
+    18,
+    22,
 }
 
-# Display-only technique -> readable-name lookup. NOT used by the matching
-# logic below; the JSON report keeps bare technique IDs (§10.F).
 TECHNIQUE_NAMES = {
     T1110: "Brute Force",
     T1071: "Application Layer Protocol",

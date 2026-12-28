@@ -30,7 +30,6 @@ import time
 
 from ioc_enrich import enrich
 
-# Make em-dashes etc. in recommendation strings printable on any console.
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
@@ -42,14 +41,14 @@ STRICT_SOURCE = "Feodo Tracker"
 def verdict_passes(expected: str, actual, source: str):
     """Return True/False for pass, or None if the row errored (actual is null)."""
     if actual is None:
-        return None  # no usable data — reported as ERROR, not a verdict miss
+        return None
     if source == STRICT_SOURCE:
         return actual == "malicious"
     if expected == "malicious":
         return actual in ("malicious", "suspicious")
     if expected == "benign":
         return actual in ("clean", "suspicious")
-    return None  # unrecognised expected label
+    return None
 
 
 def voters_disagree(report: dict) -> bool:
@@ -89,8 +88,8 @@ def main() -> int:
         f"total.\n"
     )
 
-    results = []        # dicts: indicator, type, expected, actual, outcome, source
-    disagreements = []  # full enrich() reports
+    results = []
+    disagreements = []
 
     for i, row in enumerate(rows, 1):
         indicator = row["indicator"].strip()
@@ -100,7 +99,7 @@ def main() -> int:
         try:
             report = enrich(indicator)
             actual = report["aggregated_verdict"]
-        except Exception as exc:  # never let one row kill the run
+        except Exception as exc:
             report, actual = None, None
             print(f"[{i}/{total}] EXC   {indicator}: {exc}", file=sys.stderr)
 

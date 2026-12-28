@@ -25,7 +25,7 @@ def test_private_ip_text_error_goes_to_stderr(capsys):
     code = main(["10.0.0.1"])
     captured = capsys.readouterr()
     assert code == 3
-    assert captured.out == ""  # nothing on stdout in the human path
+    assert captured.out == ""
     assert "private/reserved" in captured.err
 
 

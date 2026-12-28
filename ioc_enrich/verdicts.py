@@ -9,7 +9,6 @@ voter (DESIGN §3/§4). Its listed/not-listed state is handled by the aggregator
 """
 from __future__ import annotations
 
-# Voting-source verdict labels.
 MALICIOUS = "malicious"
 SUSPICIOUS = "suspicious"
 CLEAN = "clean"

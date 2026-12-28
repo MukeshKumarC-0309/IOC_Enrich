@@ -68,6 +68,4 @@ def check(host: str) -> dict:
     if query_status == "no_results":
         return ok_result(_SOURCE, {"listed": False, "url_count": 0})
 
-    # Any other query_status (e.g. invalid host, missing auth) — treat as a
-    # query_error: no information gained.
     return err_result(_SOURCE, ERR_MALFORMED)

@@ -27,7 +27,6 @@ def test_override_zero_voters():
 
 
 def test_override_with_voters():
-    # Override must be checked before single_source (the domain+match bug).
     r = recommend(make(urlhaus_override=True, confidence="medium",
                        single_source=True, abuseipdb_verdict=None,
                        virustotal_verdict="clean"))

@@ -26,7 +26,6 @@ _NAME = "ioc-enrich"
 _TAGLINE = "ioc-enrich · multi-source IP & domain threat-intel triage"
 _HINT = "-h for help · Ctrl+C to quit"
 
-# Block-letter wordmark for "IOC ENRICH" (full block, U+2588). Static constant.
 _LOGO = (
     "  ███████  █████   ██████     ███████ ██   ██ ██████  ███████  ██████ ██   ██",
     "    ███   ██   ██ ██          ██      ███  ██ ██   ██   ███   ██      ██   ██",
@@ -34,7 +33,6 @@ _LOGO = (
     "    ███   ██   ██ ██          ██      ██  ███ ██  ██    ███   ██      ██   ██",
     "  ███████  █████   ██████     ███████ ██   ██ ██   ██ ███████  ██████ ██   ██",
 )
-# Cyan -> blue vertical gradient, one style per logo line.
 _STYLES = ("bold bright_cyan", "bold cyan", "bold cyan", "cyan", "blue")
 
 _BLOCK = "█"

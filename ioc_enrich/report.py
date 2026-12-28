@@ -58,8 +58,6 @@ def build_report(
 def _abuseipdb_entry(
     indicator_type: str, result: Optional[dict], verdict: Optional[str]
 ) -> dict:
-    # Domain (or no result) → structurally not applicable (§10.A), distinct
-    # from a failed lookup.
     if indicator_type != IP or result is None:
         return {"status": "not_applicable", "reason": _ABUSEIPDB_NA_REASON}
     if result["ok"]:
@@ -80,7 +78,6 @@ def _virustotal_entry(result: Optional[dict], verdict: Optional[str]) -> dict:
 
 
 def _urlhaus_entry(result: Optional[dict]) -> dict:
-    # URLhaus is a blocklist, not a voter: match / not_found / query_error.
     if result is not None and result["ok"]:
         if result["raw"]["listed"]:
             return {"status": "match", "url_count": result["raw"]["url_count"]}

@@ -45,9 +45,6 @@ REPORT = "EVAL.md"
 STRICT_SOURCE = "Feodo Tracker"
 
 
-# --------------------------------------------------------------------------- #
-# capture
-# --------------------------------------------------------------------------- #
 def cmd_capture(args) -> int:
     with open(args.csv, newline="", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r.get("indicator", "").strip()]
@@ -95,9 +92,6 @@ def cmd_capture(args) -> int:
     return 0
 
 
-# --------------------------------------------------------------------------- #
-# metrics helpers
-# --------------------------------------------------------------------------- #
 def _prf(tp: int, fp: int, fn: int):
     precision = tp / (tp + fp) if (tp + fp) else 0.0
     recall = tp / (tp + fn) if (tp + fn) else 0.0
@@ -113,15 +107,12 @@ def _vt_ratio(vt: dict):
     return None
 
 
-# --------------------------------------------------------------------------- #
-# report
-# --------------------------------------------------------------------------- #
 def cmd_report(args) -> int:
     with open(args.fixtures, encoding="utf-8") as f:
         data = json.load(f)
     rows = data["indicators"]
 
-    lines = []  # markdown report body
+    lines = []
 
     def out(s=""):
         print(s)
@@ -137,11 +128,8 @@ def cmd_report(args) -> int:
         "(`ioc_enrich.aggregate`), so they are fully reproducible.")
     out()
 
-    # --- Baseline: full-pipeline verdict vs label -------------------------- #
-    # Positive class = expected "malicious". "Flagged" = verdict malicious OR
-    # suspicious (the tool's recall-favouring triage stance). Errors excluded.
     tp = fp = fn = tn = err = 0
-    strict_tp = strict_fp = 0            # confident-malicious (verdict == malicious)
+    strict_tp = strict_fp = 0
     feodo = {"malicious": 0, "suspicious": 0, "clean": 0, "error": 0}
 
     for r in rows:
@@ -163,7 +151,7 @@ def cmd_report(args) -> int:
                 fn += 1
             if verdict == "malicious":
                 strict_tp += 1
-        else:  # benign
+        else:
             if flagged:
                 fp += 1
             else:
@@ -195,7 +183,6 @@ def cmd_report(args) -> int:
         f"{strict_fp} benign were called `malicious` (false alarms).")
     out()
 
-    # --- Feodo Tracker strict subset --------------------------------------- #
     if sum(feodo.values()):
         out("## 2. Feodo Tracker subset (confirmed C2 ground truth)")
         out()
@@ -209,7 +196,6 @@ def cmd_report(args) -> int:
         out(f"- error: {feodo['error']}")
         out()
 
-    # --- Per-source threshold sweeps --------------------------------------- #
     out("## 3. Per-source threshold sweeps")
     out()
     out("Each source evaluated as a standalone malicious-vs-benign classifier "
@@ -217,7 +203,6 @@ def cmd_report(args) -> int:
         "discriminative power in isolation — and why aggregation is needed.")
     out()
 
-    # AbuseIPDB: flag if score > t. Only IPs with a successful AbuseIPDB result.
     out("### AbuseIPDB — vary the score threshold (flag if score > t)")
     out()
     out("| t (score >) | precision | recall | F1 |")
@@ -243,7 +228,6 @@ def cmd_report(args) -> int:
         "many real malware hosts carry low AbuseIPDB scores.)_")
     out()
 
-    # VirusTotal: flag if ratio >= r. All indicators with a successful VT result.
     out("### VirusTotal — vary the malicious-ratio threshold (flag if ratio ≥ r)")
     out()
     out("| r (ratio ≥) | precision | recall | F1 |")
@@ -279,7 +263,6 @@ def cmd_report(args) -> int:
     return 0
 
 
-# --------------------------------------------------------------------------- #
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Evaluation harness")
     sub = parser.add_subparsers(dest="cmd", required=True)

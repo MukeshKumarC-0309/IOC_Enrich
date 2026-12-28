@@ -23,15 +23,13 @@ import requests
 
 _log = logging.getLogger("ioc_enrich.retry")
 
-# Transient HTTP statuses worth retrying (rate limit + server errors).
 _RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 
-# Error categories — a source returning any of these "did not vote" (§10.D).
-ERR_INVALID_KEY = "invalid_key"  # missing/rejected credentials (HTTP 401/403)
-ERR_RATE_LIMIT = "rate_limit"    # HTTP 429
-ERR_TIMEOUT = "timeout"          # request timed out
-ERR_HTTP = "http_error"          # other non-200 / connection error
-ERR_MALFORMED = "malformed"      # 200 but unparseable / unexpected shape
+ERR_INVALID_KEY = "invalid_key"
+ERR_RATE_LIMIT = "rate_limit"
+ERR_TIMEOUT = "timeout"
+ERR_HTTP = "http_error"
+ERR_MALFORMED = "malformed"
 
 
 def status_error(status: int) -> str | None:

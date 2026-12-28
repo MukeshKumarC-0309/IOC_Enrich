@@ -24,9 +24,7 @@ def err(source):
 
 
 NOT_FOUND = uh(False)
-# score -> verdict: 80 malicious, 50 suspicious, 10 clean
 S = {"m": 80, "s": 50, "c": 10}
-# (malicious, total) -> verdict: mal 20%, susp 5%, clean 1%
 V = {"m": (20, 100), "s": (5, 100), "c": (1, 100)}
 
 
@@ -63,7 +61,7 @@ def test_high_volume_match_suppresses_override():
     r = aggregate("ip", ab(10), vt(1, 100), uh(True, 750))
     assert r.urlhaus_override is False
     assert r.urlhaus_high_volume_host is True
-    assert r.verdict == "clean"  # falls through to voting
+    assert r.verdict == "clean"
 
 
 def test_domain_is_single_voter():

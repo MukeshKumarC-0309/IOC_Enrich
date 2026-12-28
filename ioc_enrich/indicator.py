@@ -15,7 +15,6 @@ from __future__ import annotations
 import ipaddress
 import re
 
-# Indicator type constants (imported by clients / orchestrator).
 IP = "ip"
 DOMAIN = "domain"
 
@@ -40,15 +39,12 @@ def is_non_routable(ip_value: str) -> bool:
         or ip.is_unspecified
     )
 
-# Basic RFC-1035-style domain check: dot-separated labels of letters/digits/
-# hyphens (no leading/trailing hyphen), at least two labels, max 253 chars.
 _DOMAIN_RE = re.compile(
     r"^(?=.{1,253}$)"
     r"(?!-)[A-Za-z0-9-]{1,63}(?<!-)"
     r"(?:\.(?!-)[A-Za-z0-9-]{1,63}(?<!-))+$"
 )
 
-# Defang patterns analysts use to neutralise live indicators.
 _DEFANG_DOT = re.compile(r"[\[\(\{]\s*(?:\.|dot)\s*[\]\)\}]", re.IGNORECASE)
 _DEFANG_COLON = re.compile(r"[\[\(\{]\s*:\s*[\]\)\}]")
 _SCHEME = re.compile(r"^[a-z][a-z0-9+.\-]*://", re.IGNORECASE)
@@ -64,21 +60,15 @@ def _refang(value: str) -> str:
     (no valid IP or domain contains any). Leaves unrecognised input unchanged.
     """
     s = value.strip().strip("<>\"'`")
-    # hxxp / hxxps -> http / https, so the scheme strip below applies.
     s = re.sub(r"hxxp", "http", s, flags=re.IGNORECASE)
-    # Bracketed separators: evil[.]com, bad(dot)site, host[:]port.
     s = _DEFANG_DOT.sub(".", s)
     s = _DEFANG_COLON.sub(":", s)
-    # Drop any whitespace (safe: no valid indicator contains spaces).
     s = re.sub(r"\s+", "", s)
-    # Strip a URL scheme and anything from the first path/query/fragment char.
     s = _SCHEME.sub("", s)
     s = re.split(r"[/?#]", s, maxsplit=1)[0]
-    # Strip a trailing :port when the host has no colon (i.e. not IPv6).
     m = _TRAILING_PORT.match(s)
     if m:
         s = m.group(1)
-    # Strip a trailing FQDN root dot.
     return s.rstrip(".")
 
 
@@ -96,7 +86,6 @@ def classify(value: str) -> tuple[str, str]:
     if not candidate:
         raise ValueError("empty indicator")
 
-    # Try IP first (covers both IPv4 and IPv6).
     try:
         return IP, str(ipaddress.ip_address(candidate))
     except ValueError:

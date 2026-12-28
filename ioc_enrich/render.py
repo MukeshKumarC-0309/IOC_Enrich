@@ -17,7 +17,6 @@ from rich.theme import Theme
 
 from .attack import technique_names
 
-# One cohesive theme: verdict severities, structural labels, and accents.
 THEME = Theme(
     {
         "malicious": "bold red",

@@ -123,10 +123,8 @@ def main(argv=None) -> int:
     except Exception:
         pass
 
-    # Startup wordmark — stderr only, so stdout stays clean for the report.
     print_banner(Console(stderr=True, no_color=args.no_color))
 
-    # Refusals happen before any output: private/reserved IP -> 3, malformed -> 2.
     try:
         report = _run_enrich(args.indicator, args.verbose)
     except KeyboardInterrupt:
@@ -144,7 +142,6 @@ def main(argv=None) -> int:
     else:
         make_console(args.no_color).print(build_view(report))
 
-    # Exit code reflects tool success, not the verdict.
     if report["status"] == "error":
         _maybe_key_hint(report)
         return 1

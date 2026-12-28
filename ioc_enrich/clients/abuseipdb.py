@@ -41,7 +41,7 @@ def check(ip: str) -> dict:
     params = {
         "ipAddress": ip,
         "maxAgeInDays": config.ABUSEIPDB_MAX_AGE_DAYS,
-        "verbose": "",  # include the reports array (needed for category IDs)
+        "verbose": "",
     }
     try:
         resp = request_with_retries(
