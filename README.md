@@ -223,7 +223,7 @@ python evaluate.py capture   # snapshot live responses -> eval_fixtures.json
 python evaluate.py report    # offline metrics -> EVAL.md
 ```
 
-Full-pipeline results on a labelled set of 58 indicators: recall 0.973, zero false positives observed (precision 1.000 on this sample — small enough that the true false-positive rate could differ; see Limitations). Per-source thresholds show why aggregation matters: AbuseIPDB alone reaches 0.06 recall, VirusTotal alone 0.43. Full breakdown in
+Full-pipeline results on a labelled set of 58 indicators: recall 0.973, zero false positives observed (precision 1.000 on this sample — small enough that the true false-positive rate could differ; see Limitations). Counting only firm "malicious" votes, AbuseIPDB alone reaches 0.06 recall and VirusTotal alone 0.43. Counting "suspicious" as well, as the full-pipeline figure does, VirusTotal alone also reaches 0.973. On this sample, combining sources adds firmer verdicts and resilience, not recall. Full breakdown in
 [`EVAL.md`](EVAL.md).
 
 ## Testing
