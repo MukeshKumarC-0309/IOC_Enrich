@@ -15,10 +15,14 @@ to get wrong when you're busy.
 This tool does it for you. It checks three sources that each catch different
 things — AbuseIPDB (community abuse reports), VirusTotal (antivirus engines),
 and URLhaus (a malware blocklist) — and combines their answers using fixed
-rules, not a black-box model. One source alone isn't enough: on a 58-indicator
-test set, a single source catches only 6–43% of the bad ones at its default
-threshold, while all three together catch **97% of the malicious ones (36/37)
-at 100% precision — zero false positives**.
+rules, not a black-box model.
+
+On a 58-indicator test set, the tool flagged 36 of 37 malicious indicators
+(**97%**) with **no false positives**. VirusTotal alone matched that at its 3%
+threshold, so the benefit of combining sources here is not higher recall: it is
+firmer verdicts, visible disagreement, and still getting an answer when one
+source fails. Most malicious samples came from URLhaus, so treat these figures
+as optimistic.
 
 Two things make it trustworthy. Every verdict follows a clear rule, so you can
 always see why it decided what it did. And when the sources disagree, it flags
