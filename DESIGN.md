@@ -125,8 +125,8 @@ report category, not just "bad IP → pick a technique."
   "disagreement": false,
   "single_source": false,
   "mitre_technique": ["T1110"],
-  "confidence": "high",
-  "recommendation": "Consistent signal across sources",
+  "confidence": "medium",
+  "recommendation": "Partial signal — review before escalation",
   "timestamp": "2026-08-05T00:00:00Z"
 }
 ```
