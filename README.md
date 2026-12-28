@@ -16,8 +16,9 @@ This tool does it for you. It checks three sources that each catch different
 things — AbuseIPDB (community abuse reports), VirusTotal (antivirus engines),
 and URLhaus (a malware blocklist) — and combines their answers using fixed
 rules, not a black-box model. One source alone isn't enough: on a 58-indicator
-test set, a single source catches only 6–43% of the bad ones, while all three
-together catch **97% with no false alarms**.
+test set, a single source catches only 6–43% of the bad ones at its default
+threshold, while all three together catch **97% of the malicious ones (36/37)
+at 100% precision — zero false positives**.
 
 Two things make it trustworthy. Every verdict follows a clear rule, so you can
 always see why it decided what it did. And when the sources disagree, it flags
